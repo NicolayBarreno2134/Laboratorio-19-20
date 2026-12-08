@@ -1,7 +1,7 @@
 
 import Veterinario from "../models/Veterinario.js"
 import { sendMailToRecoveryPassword, sendMailToRegister } from "../helpers/sendMail.js"
-
+import { crearTokenJWT, verificarTokenJWT } from "../middlewares/JWT.js"
 
 
 const registro = async (req,res)=>{
@@ -136,7 +136,7 @@ const login = async (req, res) => {
 
         //Paso 3
         const {nombre, apellido, direccion, telefono, _id, rol} = veterinarioBDD
-
+        const token = crearTokenJWT(veterinarioBDD._id, veterinarioBDD.rol)
         //Paso 4
         res.status(200).json({
             rol,
@@ -146,11 +146,17 @@ const login = async (req, res) => {
             telefono,
             _id,
             email:veterinarioBDD.email,
+            token
         })
     }catch(error){
         res.status(500).json({ msg: `❌ Error en el servidor - ${error}` })
     }
 }
+
+const perfil = (req,res)=>{
+    res.send("Perfil del Usuario")
+}
+
 
 export {
     registro,
@@ -158,5 +164,6 @@ export {
     recuperarPassword,
     comprobarTokenPasword,
     crearNuevoPassword,
-    login
+    login,
+    perfil
 }
